@@ -2,6 +2,8 @@
 
 Version 1.0 · [Changelog](CHANGELOG.md)
 
+![Md2Blogger logo](assets/md2blogger.png)
+
 A Python tool that converts Obsidian-flavored Markdown files into Blogger-compatible HTML snippets with inline styling. The output is clean inner-content HTML ready to paste directly into Blogger's HTML View.
 
 ## Why
