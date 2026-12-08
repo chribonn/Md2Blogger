@@ -2,6 +2,12 @@
 
 All notable changes to Md2Blogger are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Security
+
+- soupsieve updated from 4.1.3 to 4.1.4 to fix [GHSA-6c29-59v4-26r3](https://github.com/facelessuser/soupsieve/security/advisories/GHSA-6c29-59v4-26r3). Earlier versions kept copies of tag names and attribute values in memory after a document was released. Md2Blogger doesn't use the affected CSS selector code and exits after each note, so it wasn't exposed in practice.
+
 ## 1.0 - 2026-11-24
 
 ### Added
