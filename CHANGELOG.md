@@ -2,7 +2,18 @@
 
 All notable changes to Md2Blogger are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 1.0.1 - 2026-12-08
+
+### Changed
+
+- `obsidian.strict_line_breaks` now defaults to `false`, as Obsidian's "Strict line breaks" setting does, so a single line break inside a paragraph is kept. 1.0 wrongly assumed Obsidian ignores it by default. If your own `config.json` is a copy of 1.0's, it still says `true`: change it to `false`, unless you've turned Strict line breaks on in Obsidian.
+- New dependency: linkify-it-py 2.2.0.
+- `sample.md` and `sample.html` show bare links and line breaks, and note that the images in the published sample were renamed by hand.
+
+### Fixed
+
+- Web addresses written as plain text (`https://…`, `www.…`) and email addresses weren't turned into links. They are now, as in Obsidian. File names such as `README.md` stay text, although `.md` is also a domain.
+- Text in `<center>` lost its centring, because the sanitizer removes that obsolete tag. It now becomes `<div style="text-align: center;">`.
 
 ### Security
 

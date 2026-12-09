@@ -4,6 +4,18 @@ tags: [sample, md2blogger]
 ---
 # Welcome to My Blog Post (v 2)
 
+<font color="#c0504d">Github Repo</font>: https://github.com/chribonn/Md2Blogger
+<font color="#92d050">Topic Intro: </font> https://www.alanbonnici.com/2026/12/md2blogger-10.html
+
+This page is the converted `sample.md` to HTML using <mark style="background:#ff4d4f">Md2Blogger</mark>.  <mark style="background:rgba(240, 167, 216, 0.55)">It was pasted without any adjustments </mark>.  
+
+Note: the image names in this post are different from those in `sample.md`. They were adjusted manually when the images were uploaded to Blogger.
+
+<center>(*Sorry for all the fancy formatting*)</center>
+
+
+![](../assets/Md2Blogger_v1.0.png)
+
 This is a paragraph with **bold text**, *italic text*, and ***bold italic*** together.
 
 ## A Section with Links
