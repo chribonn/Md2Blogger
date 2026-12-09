@@ -195,6 +195,22 @@ def test_links_to_other_notes_can_use_a_url_template():
     assert link.get_text() == "read this"
 
 
+def test_bare_web_addresses_become_links(convert):
+    out = convert("<font color=\"red\">Repo</font>: https://github.com/a/b, www.example.com, me@example.com "
+                  "and ==https://hl.example.com==")
+    assert [(a["href"], a.get_text()) for a in soup(out).find_all("a")] == [
+        ("https://github.com/a/b", "https://github.com/a/b"),
+        ("http://www.example.com", "www.example.com"),
+        ("mailto:me@example.com", "me@example.com"),
+        ("https://hl.example.com", "https://hl.example.com"),
+    ]
+
+
+def test_file_names_and_code_are_not_linked(convert):
+    out = convert("README.md, md2blogger.py, ftp://x.org/f, //x.org and `https://code.example.com`")
+    assert soup(out).find("a") is None
+
+
 def test_block_id_at_end_of_paragraph(convert):
     out = convert("A quotable sentence. ^quote-1\n\n[[#^quote-1]]")
     parsed = soup(out)
@@ -291,9 +307,11 @@ def test_mermaid_stays_a_code_block(convert):
 
 
 def test_line_breaks_follow_the_strict_setting(convert):
-    assert soup(convert("one\ntwo")).find("br") is None
-    config = md2blogger.prepare_config({"obsidian": {"strict_line_breaks": False}})
-    assert soup(md2blogger.convert("one\ntwo", config)).find("br") is not None
+    # Obsidian's "Strict line breaks" is off by default: a single line break is kept
+    assert soup(convert("one\ntwo")).find("br") is not None
+    config = md2blogger.prepare_config({"obsidian": {"strict_line_breaks": True}})
+    assert soup(md2blogger.convert("one\ntwo", config)).find("br") is None
+    assert soup(md2blogger.convert("one  \ntwo", config)).find("br") is not None
 
 
 def test_escaped_pipes_in_tables(convert):

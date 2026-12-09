@@ -1,6 +1,6 @@
 # Md2Blogger
 
-Version 1.0 · [Changelog](CHANGELOG.md)
+Version 1.0.1 · [Changelog](CHANGELOG.md)
 
 ![Md2Blogger logo](assets/md2blogger.png)
 
@@ -99,6 +99,8 @@ Set the `MD2BLOGGER_SETTINGS` environment variable to use a different file. Dele
 | Headers | `# H1` through `###### H6` | Each heading gets an `id`, so links can jump to it |
 | Bold / Italic | `**bold**`, `*italic*`, `***both***` | Nesting works correctly |
 | Links | `[text](url)` | `http`, `https`, `mailto` and relative links. Other kinds (`javascript:`, `file:`) become plain text |
+| Bare web addresses | `https://example.com`, `www.example.com`, `me@example.com` | Links, as in Obsidian. File names such as `README.md` stay text |
+| Line breaks | A single line break inside a paragraph | `<br>`, as in Obsidian. See `strict_line_breaks` |
 | Wikilinks | `[[Note]]`, `[[Note\|Text]]`, `[[Note#Heading]]` | Plain text by default, since other notes aren't on your blog. See `wikilink_url_template` |
 | Links within the note | `[[#Heading]]`, `[[#^block-id]]`, `[text](#Heading%20name)`, `[text](#^block-id)` | Links that jump to that part of the post |
 | Block IDs | `text ^block-id`, or `^block-id` on its own line | Hidden; the block (or the block above) gets that `id` |
@@ -123,7 +125,7 @@ Set the `MD2BLOGGER_SETTINGS` environment variable to use a different file. Dele
 | Maths | `$e^{i\pi}$`, `$$ ... $$` | Ready for MathJax. See [Maths on Blogger](#maths-on-blogger) |
 | Strikethrough | `~~text~~` | Rendered as `<s>` with line-through |
 | Horizontal rules | `---` | Styled `<hr>` |
-| Raw HTML | Inline HTML in source | Allowed tags pass through and are styled. Scripts, frames, forms and event handlers are removed |
+| Raw HTML | Inline HTML in source | Allowed tags pass through and are styled. `<center>` becomes a centred `<div>`. Scripts, frames, forms and event handlers are removed |
 
 ## config.json Reference
 
@@ -232,7 +234,7 @@ Settings for Obsidian-specific syntax conversion.
 "obsidian": {
     "image_base_url": "",
     "image_extension_default": ".png",
-    "strict_line_breaks": true,
+    "strict_line_breaks": false,
     "wikilink_url_template": "",
     "tags": "label",
     "math": "mathjax"
@@ -243,7 +245,7 @@ Settings for Obsidian-specific syntax conversion.
 |---|---|
 | `image_base_url` | Prepended to image (and attachment) paths from `![[image]]` syntax. Set to your image hosting URL (e.g., `https://myblog.com/images/`) or leave empty for relative paths. Not used for images copied with `--imgfolder` |
 | `image_extension_default` | Extension appended to `![[image]]` references that don't include one. Defaults to `.png`. If the vault has a note with that name, the note is embedded instead |
-| `strict_line_breaks` | `true` (default): a single line break inside a paragraph is ignored, as in standard Markdown and Obsidian's default. `false`: it becomes `<br>`, as with Obsidian's "Strict line breaks" turned off |
+| `strict_line_breaks` | Match Obsidian's "Strict line breaks" setting (Settings → Editor). `false` (default, as in Obsidian): a single line break inside a paragraph becomes `<br>`. `true`: it is ignored, as in standard Markdown; end a line with two spaces to break it |
 | `wikilink_url_template` | Empty (default): links to other notes are plain text. Otherwise a URL with `{name}` where the note name goes, e.g. `https://myblog.blogspot.com/search?q={name}` to link to a Blogger search for the post |
 | `tags` | `label` (default): styled with `.tag`. `text`: plain text. `remove`: left out |
 | `math` | `mathjax` (default): formulas are written for MathJax. `text`: the LaTeX source is shown as code |
@@ -274,7 +276,7 @@ The HTML goes straight onto a public web page, so Md2Blogger cleans it with [nh3
 
 ## How It Works
 
-1. **Parsing**: `markdown-it-py` (CommonMark + tables + strikethrough) converts the note to HTML. Plugins from `mdit-py-plugins` add properties, footnotes, maths and heading ids. Md2Blogger's own parser rules handle comments, highlights, wikilinks and embeds, tags, callouts, tasks and block IDs. Because these are parser rules rather than find-and-replace, they never change code blocks or inline code.
+1. **Parsing**: `markdown-it-py` (CommonMark + tables + strikethrough, with `linkify-it-py` for bare web addresses) converts the note to HTML. Plugins from `mdit-py-plugins` add properties, footnotes, maths and heading ids. Md2Blogger's own parser rules handle comments, highlights, wikilinks and embeds, tags, callouts, tasks and block IDs. Because these are parser rules rather than find-and-replace, they never change code blocks or inline code.
 2. **Sanitizing**: nh3 removes unsafe and forbidden markup.
 3. **Style injection**: BeautifulSoup applies the inline styles from `config.json` and wraps code blocks.
 4. **Pretty-printing**: the HTML is indented for readability, with all text and attributes properly escaped.

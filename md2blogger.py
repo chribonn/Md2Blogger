@@ -11,7 +11,7 @@ Usage:
 
 from __future__ import annotations
 
-__version__ = "1.0"
+__version__ = "1.0.1"
 
 import argparse
 import copy
@@ -29,11 +29,13 @@ from urllib.parse import quote, unquote, urlsplit
 import nh3
 from bs4 import BeautifulSoup, NavigableString, Tag
 from bs4.element import PreformattedString
+from linkify_it import LinkifyIt
 from markdown_it import MarkdownIt
 from markdown_it.common.utils import escapeHtml
 from markdown_it.rules_block import StateBlock
 from markdown_it.rules_core import StateCore
 from markdown_it.rules_inline import StateInline
+from markdown_it.rules_inline.linkify import linkify as _markdown_it_linkify_inline
 from markdown_it.token import Token
 from mdit_py_plugins.anchors import anchors_plugin
 from mdit_py_plugins.dollarmath import dollarmath_plugin
@@ -149,7 +151,7 @@ DEFAULT_CONFIG: dict = {
     "obsidian": {
         "image_base_url": "",
         "image_extension_default": ".png",
-        "strict_line_breaks": True,
+        "strict_line_breaks": False,
         "wikilink_url_template": "",
         "tags": "label",
         "math": "mathjax",
@@ -1182,13 +1184,52 @@ def _math_rule(display: bool):
     return render
 
 
+class _ObsidianLinkify(LinkifyIt):
+    """Bare web addresses, linked the way Obsidian links them.
+
+    Only addresses with a scheme (https://...), ones starting with www. and
+    email addresses become links. File names such as README.md stay text,
+    even though .md (like .py) is also a country domain.
+    """
+
+    @staticmethod
+    def _keep(link) -> bool:
+        return (link.schema in ("http:", "https:", "mailto:")
+                or (not link.schema and link.raw.lower().startswith("www.")))
+
+    def match(self, text: str):
+        links = [link for link in super().match(text) or [] if self._keep(link)]
+        return links or None
+
+    def match_at_start(self, text: str):
+        link = super().match_at_start(text)
+        return link if link and self._keep(link) else None
+
+
+def _linkify_inline(state: StateInline, silent: bool) -> bool:
+    """markdown-it's inline linkify rule, kept within state.posMax.
+
+    The original reads past posMax, so inside ==https://example.com== the
+    link would swallow the closing ==.
+    """
+    src = state.src
+    state.src = src[:state.posMax]
+    try:
+        return _markdown_it_linkify_inline(state, silent)
+    finally:
+        state.src = src
+
+
 def build_markdown(config: dict) -> MarkdownIt:
-    """markdown-it with CommonMark, GFM tables/strikethrough and the Obsidian extensions."""
+    """markdown-it with CommonMark, GFM tables/strikethrough/autolinks and the Obsidian extensions."""
     md = MarkdownIt("commonmark", {
         "html": config["allow_raw_html"],
         "breaks": not config["obsidian"]["strict_line_breaks"],
+        "linkify": True,
     })
-    md.enable(["table", "strikethrough"])
+    md.linkify = _ObsidianLinkify()
+    md.enable(["table", "strikethrough", "linkify"])
+    md.inline.ruler.at("linkify", _linkify_inline)
     # Parse every link so its text is kept; the sanitizer then drops unsafe URLs
     # (javascript:, data:, file: ...) instead of the reader seeing raw Markdown.
     md.validateLink = lambda url: True
@@ -1221,6 +1262,23 @@ def build_markdown(config: dict) -> MarkdownIt:
 # ---------------------------------------------------------------------------
 # Sanitizing
 # ---------------------------------------------------------------------------
+
+_CENTER_RE = re.compile(r"<center[\s/>]", re.IGNORECASE)
+
+
+def replace_center_tags(html_text: str, config: dict) -> str:
+    """<center> -> <div style="text-align: center;">.
+
+    Obsidian still centres <center>, but the tag is obsolete and not in
+    SAFE_TAGS, so the sanitizer would drop it and lose the centring.
+    """
+    if "center" in config["forbidden_tags"] or not _CENTER_RE.search(html_text):
+        return html_text
+    soup = BeautifulSoup(html_text, "html.parser")
+    for tag in soup.find_all("center"):
+        tag.name = "div"
+        tag["style"] = f"text-align: center; {tag.get('style') or ''}".strip()
+    return str(soup)
 
 def sanitize(html_text: str, config: dict, keep_style_hooks: bool = False) -> str:
     """Allowlist-based cleaning with nh3. Removes scripts, event handlers and unsafe URLs."""
@@ -1414,6 +1472,7 @@ def convert(
 
     # Step 1: Markdown (with Obsidian extensions) -> raw HTML
     raw_html = build_markdown(config).render(md_text, env)
+    raw_html = replace_center_tags(raw_html, config)
     # Step 2: Drop unsafe and forbidden markup before styling
     clean_html = sanitize(raw_html, config, keep_style_hooks=True)
     # Step 3: Inline styles from config.json

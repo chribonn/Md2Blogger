@@ -94,6 +94,16 @@ def test_every_table_cell_is_styled(convert, config):
     assert "text-align:center" in cells[0]["style"].replace(" ", "")
 
 
+def test_center_tags_become_centred_divs(convert):
+    out = convert('<center>(*Sorry*)</center>\n\nA <CENTER style="color: red">b</CENTER>')
+    assert "center>" not in out.lower()
+    divs = soup(out).find_all("div")
+    assert [(d.get_text(), d["style"]) for d in divs] == [
+        ("(*Sorry*)", "text-align: center;"),
+        ("b", "text-align: center; color: red"),
+    ]
+
+
 def test_classes_and_hooks_do_not_reach_the_output(convert):
     out = convert("> [!tip] T\n> B\n\n==🔴x== #tag\n\n- [x] t\n\n```py\nx\n```")
     names = {name for tag in soup(out).find_all(True) for name in tag.attrs}
@@ -110,8 +120,8 @@ def test_output_is_indented(convert):
 def test_version_flag(capsys):
     with pytest.raises(SystemExit):
         md2blogger.main(["--version"])
-    assert "1.0" in capsys.readouterr().out
-    assert md2blogger.__version__ == "1.0"
+    assert "1.0.1" in capsys.readouterr().out
+    assert md2blogger.__version__ == "1.0.1"
 
 
 def test_writes_the_output_file(tmp_path, capsys):
