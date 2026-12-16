@@ -109,7 +109,7 @@
   "obsidian": {
     "image_base_url": "",
     "image_extension_default": ".png",
-    "strict_line_breaks": true,
+    "strict_line_breaks": false,
     "wikilink_url_template": "",
     "tags": "label",
     "math": "mathjax"
