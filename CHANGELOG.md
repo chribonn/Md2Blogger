@@ -2,13 +2,13 @@
 
 All notable changes to Md2Blogger are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 1.0.1 - 2026-12-08
+## 1.0.1 - 2026-12-16
 
 ### Changed
 
 - `obsidian.strict_line_breaks` now defaults to `false`, as Obsidian's "Strict line breaks" setting does, so a single line break inside a paragraph is kept. 1.0 wrongly assumed Obsidian ignores it by default. If your own `config.json` is a copy of 1.0's, it still says `true`: change it to `false`, unless you've turned Strict line breaks on in Obsidian.
 - New dependency: linkify-it-py 2.2.0.
-- `sample.md` and `sample.html` show bare links and line breaks, and note that the images in the published sample were renamed by hand.
+- `sample.md` and `sample.html` show bare links and line breaks, and note that the images in the published sample were renamed by hand. They now end with the Md2Blogger version and the date they were created.
 
 ### Fixed
 
