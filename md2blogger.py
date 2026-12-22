@@ -11,7 +11,7 @@ Usage:
 
 from __future__ import annotations
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 import argparse
 import copy
@@ -1211,7 +1211,13 @@ def _linkify_inline(state: StateInline, silent: bool) -> bool:
 
     The original reads past posMax, so inside ==https://example.com== the
     link would swallow the closing ==.
+
+    Silent runs (skipToken, as used while ==highlight== looks for its closing
+    ==) never link: there the pending text isn't the text before the link,
+    and markdown-it-py 4.4+ would match a link running past the closing ==.
     """
+    if silent:
+        return False
     src = state.src
     state.src = src[:state.posMax]
     try:

@@ -1,6 +1,6 @@
 # Md2Blogger
 
-Version 1.0.1 · [Changelog](CHANGELOG.md)
+Version 1.0.2 · [Changelog](CHANGELOG.md)
 
 ![Md2Blogger logo](assets/md2blogger.png)
 
