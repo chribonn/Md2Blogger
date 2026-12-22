@@ -2,6 +2,20 @@
 
 All notable changes to Md2Blogger are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.2 - 2026-12-22
+
+### Changed
+
+- Dependencies updated: markdown-it-py 4.4.0, mdit-py-plugins 0.8.0, linkify-it-py 2.2.2, soupsieve 4.1.5. `sample.html` is unchanged apart from its version and date.
+
+### Fixed
+
+- With markdown-it-py 4.4.0, a bare web address inside `==highlight==` swallowed the closing `==` when other text came before it in the paragraph, so the highlight was lost. Md2Blogger now keeps the link inside the highlight, as before.
+
+### Security
+
+- markdown-it-py 4.4.0, mdit-py-plugins 0.8.0 and linkify-it-py 2.2.2 fix inputs that took quadratic or exponential time to parse, including links (linkify-it-py [GHSA-fj9h-gqwv-q7cp](https://github.com/tsutsu3/linkify-it-py/security/advisories/GHSA-fj9h-gqwv-q7cp) and [GHSA-5p95-xj9j-q66f](https://github.com/tsutsu3/linkify-it-py/security/advisories/GHSA-5p95-xj9j-q66f)) and heading ids. A crafted note could make a conversion hang. Md2Blogger converts your own notes, so the risk was low.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed

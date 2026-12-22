@@ -120,8 +120,8 @@ def test_output_is_indented(convert):
 def test_version_flag(capsys):
     with pytest.raises(SystemExit):
         md2blogger.main(["--version"])
-    assert "1.0.1" in capsys.readouterr().out
-    assert md2blogger.__version__ == "1.0.1"
+    assert "1.0.2" in capsys.readouterr().out
+    assert md2blogger.__version__ == "1.0.2"
 
 
 def test_writes_the_output_file(tmp_path, capsys):
